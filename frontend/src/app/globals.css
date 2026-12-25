@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #080d18;
+  --bg-surface: #101827;
+  --bg-card: #151f30;
+  --accent: #a3f75f;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --danger: #f87171;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-main);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% -15%, rgba(163, 247, 95, 0.08), transparent),
+    radial-gradient(ellipse 40% 40% at 100% 10%, rgba(59, 130, 246, 0.06), transparent);
+}
+
+.glass-card {
+  background: rgba(21, 31, 48, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.scoreboard-glow {
+  box-shadow:
+    0 20px 60px -20px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(163, 247, 95, 0.14),
+    0 0 40px -15px rgba(163, 247, 95, 0.22);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes livePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.25);
+  }
+}
+
+.live-dot {
+  animation: livePulse 1.6s ease-in-out infinite;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0b1220;
+}
+::-webkit-scrollbar-thumb {
+  background: #273449;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3b4f6e;
+}

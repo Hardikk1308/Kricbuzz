@@ -1,0 +1,14 @@
+node_modules/
+.next/
+dist/
+build/
+coverage/
+*.log
+.env
+.env.local
+backend/prisma/*.db
+backend/prisma/*.db-journal
+backend/.env
+frontend/.env.local
+.DS_Store
+Thumbs.db
