@@ -158,5 +158,40 @@ This implementation is architected for horizontal scaling:
 ---
 
 ## Known Limitations
-- **Local environment database:** Docker, PostgreSQL, and Redis binaries are not installed on this local machine, so local execution and automated test verification use the Prisma SQLite mirror schema (`schema.sqlite.prisma`) and in-memory Pub/Sub mode. The canonical PostgreSQL schema, SQL migration, Redis Pub/Sub client, and `docker-compose.yml` are fully implemented and ready for Docker/cloud deployment.
+- **Local environment database:** Docker, PostgreSQL, and Redis binaries are not installed on this local machine, so local execution and automated test verification use the Prisma SQLite mirror schema (`schema.sqlite.prisma`) and in-memory Pub/Sub mode. The canonical PostgreSQL schema, SQL migration, Redis Pub/Sub client, and `docker-compose.yml` are fully implemented and deployed on Render with PostgreSQL.
 - **Gemini AI:** Uses `gemini-3.5-flash-lite` by default (`GEMINI_MODEL`) with `5000ms` pacing on routine balls and `45s` cooldown on `429 RESOURCE_EXHAUSTED` to stay within free-tier rate limits while prioritizing wickets, `4`s, `6`s, **Ask the Match**, and chat moderation. When `GEMINI_API_KEY` is unset, it transparently uses clearly labelled deterministic fallbacks.
+
+---
+
+## Feature Status
+
+| Requirement | Status | Notes |
+|-------------|--------|-------|
+| M1 — Auth & RBAC (`signup`, `login`, `me`, admin guard) | Complete | JWT + bcryptjs; client-supplied `role` ignored on signup |
+| M2 — Live Match Engine & continuous `demo` simulator | Complete | Pure scoring engine + derived scorecard; auto-starts at `2500ms` |
+| M3 — WebSocket `/ws?matchId=demo&since=<seq>` & replay | Complete | Buffer + replay + dedup verified with 50-client load test |
+| M4 — Predictions & podium leaderboard | Complete | Lock-on-first-ball, DB unique constraint, 10/3/0 scoring |
+| M5 — Fan Chat, rate limit (5/10s) & moderation | Complete | HTTP `429` rate limit, HTTP `422` deterministic + Gemini moderation |
+| M6 — Async AI commentary & grounded Ask the Match | Complete | Non-blocking Gemini `gemini-3.5-flash-lite` + deterministic fallback |
+| Admin Dashboard (`/admin`) | Complete | Live WS counts, simulator start/stop/tick, moderation & error logs |
+| Responsive UI + Recharts + PWA manifest | Complete | Deployed on Netlify (`krickbuzz.netlify.app`) |
+| Redis Pub/Sub multi-instance scaling | Ready | Implemented with `ioredis`; runs single-instance `memory` mode without `REDIS_URL` |
+
+---
+
+## Documentation
+
+- Architecture diagram, data model, and trade-offs: [ARCHITECTURE.md](ARCHITECTURE.md)
+- Environment template: [.env.example](.env.example)
+
+---
+
+## AI Usage Log
+
+This project uses AI in two places:
+1. **Runtime AI features (Google Gemini `gemini-3.5-flash-lite`):**
+   - **Ball-by-ball commentary:** Async, non-blocking, strictly constrained to delivery JSON (no invented stats/shots). Paced at `5000ms` (prioritizing `4`, `6`, `wicket`) with `45s` `429` cooldown and deterministic fallback.
+   - **Chat moderation:** Fast deterministic profanity/spam filter runs first, followed by optional Gemini contextual moderation.
+   - **Ask the Match:** Backend retrieves and computes verified DB facts first; Gemini only phrases a concise response from those facts (returns honest unavailable message if data is missing).
+2. **Development assistance:**
+   - AI coding assistance was used to scaffold full-stack TypeScript modules, Prisma schemas/migrations, UI components, automated Vitest/Supertest tests, and deployment debugging (Next.js CVE-2025-55182 upgrade, Gemini model migration & rate-limit pacing, Render/Netlify deployment & CORS normalization). All builds, tests, and the 50-client WebSocket load test were executed and verified in this environment.
