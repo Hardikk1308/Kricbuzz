@@ -15,11 +15,20 @@ export function createApp() {
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin || env.CORS_ORIGINS.includes(origin) || env.NODE_ENV !== 'production') {
+        if (!origin || env.NODE_ENV !== 'production') {
           callback(null, true);
-        } else {
-          callback(new Error('Not allowed by CORS'));
+          return;
         }
+        const normalized = origin.trim().replace(/\/+$/, '').toLowerCase();
+        if (
+          env.CORS_ORIGINS.includes('*') ||
+          env.CORS_ORIGINS.includes(normalized) ||
+          normalized.endsWith('.netlify.app')
+        ) {
+          callback(null, true);
+          return;
+        }
+        callback(new Error(`Not allowed by CORS: ${origin}`));
       },
       credentials: true,
     })

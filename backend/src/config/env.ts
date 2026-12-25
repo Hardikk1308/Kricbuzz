@@ -45,5 +45,7 @@ if (!jwtSecret || jwtSecret.length < 16) {
 export const env = {
   ...data,
   JWT_SECRET: jwtSecret,
-  CORS_ORIGINS: data.CORS_ORIGIN.split(',').map((s) => s.trim()).filter(Boolean),
+  CORS_ORIGINS: data.CORS_ORIGIN.split(',')
+    .map((s) => s.trim().replace(/^['"]|['"]$/g, '').replace(/\/+$/, '').toLowerCase())
+    .filter(Boolean),
 };
